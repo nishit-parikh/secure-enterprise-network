@@ -45,11 +45,19 @@ mean a host is down.
 | T-32 | WAF blocks attack tooling | `curl -A "sqlmap/1.0" http://<wan>/` | `403`; rule 100005 in the audit log |
 | T-33 | Backends unreachable directly | `curl -m5 http://10.10.30.22:8080/` from attacker | `000` |
 
-## Stage 04 · Secure remote access (in progress)
+## Stage 04 · Secure remote access and PKI
 
 | ID | Control | Test | Pass criteria |
 |---|---|---|---|
-| T-40 | Intranet served over trusted HTTPS | Browse `https://internal.corp.local` from emp01 | Clean padlock; HTTP redirects to HTTPS ✅ |
-| T-41 | Public sites over HTTPS at the WAF | Browse `https://public.corp.local` from emp01 | Clean padlock *(pending router rules)* |
-| T-42 | VPN clients reach only the jump host | Connect as emp-vpn; try any IP besides jump | Only jump:22 reachable *(pending)* |
-| T-43 | Role-based access | emp → intranet ✓, DC ✗; admin → DC ✓ | As stated *(pending)* |
+| T-40 | VPN with certificate authentication | Import the `.ovpn` profile and connect; `ip a` over tun0 | Tunnel up with a 10.8.0.x lease; certificate-only (no password) |
+| T-41 | A client without a valid certificate is refused | Connect with a missing or revoked client certificate | Connection refused; TLS handshake failure in the VPN log |
+| T-42 | The VPN terminates in the DMZ | WAN scan; then a direct remote → internal SSH over the tunnel | Only 1194/udp and 80/443/tcp answer; the direct attempt is dropped at r2 |
+| T-43 | VPN clients reach only the jump host | Connected as emp-vpn, try any DMZ/internal IP besides jump | Only jump:22 is reachable |
+| T-44 | Role-based access (employee vs admin) | emp profile → intranet + file server, DC denied; admin profile → Infra | Each role stays in scope; the cross-role flow is dropped and logged `VPN-RBAC-DROP` |
+| T-45 | The jump host is the only pivot | Direct remote → internal SSH, then via the jump host | Direct dropped at r2; the jump path succeeds |
+| T-46 | Jump host hardening | SSH with a password; repeated attempts | Password auth refused (keys required); no password surface to brute-force |
+| T-47 | Intranet served over trusted HTTPS | Browse `https://internal.corp.local` from emp01 | Clean padlock; HTTP returns 301 to HTTPS |
+| T-48 | Public sites over HTTPS at the WAF | Browse `https://public.corp.local`; `nmap --script ssl-enum-ciphers` | 301 to HTTPS; chain validates to the internal CA; only TLS 1.2+ ciphers |
+| T-49 | Internal PKI: issue, trust, revoke | `openssl verify` a valid cert and a revoked one under CRL checking | Valid verifies; revoked is refused (`certificate revoked`); CA root trusted on clients |
+| T-50 | DMZ containment still holds | `curl -m5` to a back-end and to an internal host from the attacker | Both time out; only the ids → waf chain serves external web |
+| T-51 | Routing and names intact after the additions | `show ip ospf neighbor`; resolve the new vpn/jump and HTTPS records | OSPF neighbours Full; split DNS resolves the new records |

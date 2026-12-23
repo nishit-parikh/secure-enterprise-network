@@ -1,0 +1,13 @@
+# Additions to r1's /etc/nftables.conf for remote access and HTTPS (marked "# REMOTE-ACCESS" in the live file)
+
+# With the other defines, BEFORE "table inet filter":
+define VPN  = 10.10.30.23
+define JUMP = 10.10.30.24
+
+# table ip nat / chain prerouting - publish OpenVPN on the WAN address
+iifname $WAN udp dport 1194 dnat to 10.10.30.23
+
+# table inet filter / chain forward - ABOVE the "R1-DMZ-INTERNAL-DROP" rule
+iifname $WAN oifname $DMZ_IF ip daddr $VPN udp dport 1194 ct state new accept                                    # Internet -> VPN
+iifname $DMZ_IF oifname $TR_IF ip saddr $JUMP ip daddr 10.10.10.0/24 tcp dport { 22, 80, 443, 445, 3389 } ct state new accept   # jump -> Infra
+ip saddr 172.16.0.0/24 ip daddr 10.10.30.20 tcp dport { 80, 443 } ct state new accept                             # Users -> WAF (HTTPS)

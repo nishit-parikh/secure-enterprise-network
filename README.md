@@ -21,7 +21,7 @@ one capability on top of the previous one, with the **real configuration files**
 
 ## Current architecture
 
-![Current network topology](03-dmz-threat-inspection/topology.webp)
+![Current network topology](04-secure-remote-access/topology.webp)
 
 ## How the network evolved
 
@@ -30,7 +30,7 @@ one capability on top of the previous one, with the **real configuration files**
 | 01 | [`01-segmented-core-network`](01-segmented-core-network) | 4 zones as real VLANs, dynamic routing, zone firewalls, AD, split-horizon DNS, DHCP | Open vSwitch, FRR/OSPF, nftables, BIND9, ISC DHCP, AD DS | ✅ Complete |
 | 02 | [`02-host-firewall-automation`](02-host-firewall-automation) | Least-privilege firewall on every server, as code | Ansible, Jinja2, nftables, WinRM, GPO | ✅ Complete |
 | 03 | [`03-dmz-threat-inspection`](03-dmz-threat-inspection) | Inline IPS + WAF in front of public web apps, tested with real attacks | Suricata, ModSecurity v3, OWASP CRS, Nginx, Docker | ✅ Complete |
-| 04 | `04-secure-remote-access` *(coming soon)* | VPN, jump host, role-based access, private CA, HTTPS everywhere | OpenVPN, Easy-RSA, OpenSSH, Apache/Nginx TLS | 🔄 In progress |
+| 04 | [`04-secure-remote-access`](04-secure-remote-access) | VPN, jump host, role-based access, private CA, HTTPS everywhere | OpenVPN, Easy-RSA, OpenSSH, Apache/Nginx TLS | ✅ Complete |
 
 Each stage is **additive**: nothing from an earlier stage is removed. A stage folder holds
 the **new or changed** configuration for that stage, and files named `*-additions.nft`
@@ -104,8 +104,9 @@ secure-enterprise-network/
 │   └── routers/r2-additions.nft
 ├── 03-dmz-threat-inspection/
 │   ├── ips/  waf/  app-backend/  ansible-changes/  routers/  tests/
-└── 04-secure-remote-access/          (coming soon)
+└── 04-secure-remote-access/
     ├── vpn/  jump-host/  web-https/  routers/
+    └── attack-demos.md                MITM and Kerberos demonstrations
 ```
 
 ## Environment
@@ -126,5 +127,5 @@ private keys or certificates are committed (see [`.gitignore`](.gitignore)).
 
 New capabilities are added as new numbered folders (`05-…`, `06-…`) with the same
 structure, and this README's tables are updated. Planned next:
-- Finish stage 04: VPN cut-over, RBAC proof, MITM and Kerberos Golden Ticket demonstrations
 - Centralised logging and alerting for the drop logs, IPS alerts and WAF audit log
+- SIEM correlation across the zone firewalls, IPS and WAF

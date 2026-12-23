@@ -1,0 +1,5 @@
+# Additions to r2's /etc/nftables.conf, table inet filter / chain forward
+# Below "ct state established,related accept", ABOVE the "R2-UNTRUSTED-DROP" rule.
+
+ip saddr 10.10.30.24 ip daddr 10.10.10.0/24 tcp dport { 22, 80, 443, 445, 3389 } ct state new accept   # jump -> Infra (the only remote-access pivot)
+ip saddr 172.16.0.0/24 ip daddr 10.10.30.20 tcp dport { 80, 443 } ct state new accept                  # Users -> WAF (HTTPS)
