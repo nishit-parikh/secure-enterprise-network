@@ -123,9 +123,3 @@ All addresses are private lab ranges. Secrets are **not** in this repository: th
 is a placeholder (`CHANGE_ME_OSPF_KEY`), Ansible Vault files are git-ignored, and no
 private keys or certificates are committed (see [`.gitignore`](.gitignore)).
 
-## Roadmap
-
-New capabilities are added as new numbered folders (`05-…`, `06-…`) with the same
-structure, and this README's tables are updated. Planned next:
-- Centralised logging and alerting for the drop logs, IPS alerts and WAF audit log
-- SIEM correlation across the zone firewalls, IPS and WAF
